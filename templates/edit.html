@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm"><div class="card-body p-4">
+  <h1 class="h4 fw-bold mb-3">แก้ไขข้อมูลเอกสาร</h1>
+  <form method="post">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label">เรื่อง/หัวข้อ</label><input name="title" class="form-control" value="{{ doc.title or '' }}"></div>
+      <div class="col-md-3"><label class="form-label">เลขที่เอกสาร</label><input name="doc_number" class="form-control" value="{{ doc.doc_number or '' }}"></div>
+      <div class="col-md-3"><label class="form-label">วันที่</label><input name="doc_date" class="form-control" value="{{ doc.doc_date or '' }}"></div>
+      <div class="col-md-4"><label class="form-label">ประเภท</label><input name="category" class="form-control" value="{{ doc.category or '' }}"></div>
+      <div class="col-md-4"><label class="form-label">หน่วยงาน</label><input name="organization" class="form-control" value="{{ doc.organization or '' }}"></div>
+      <div class="col-md-4"><label class="form-label">เจ้าของผลงาน</label><input name="owner_name" class="form-control" value="{{ doc.owner_name or '' }}"></div>
+      <div class="col-md-4"><label class="form-label">หน้าที่ในเอกสาร</label><input name="owner_role" class="form-control" value="{{ doc.owner_role or '' }}" placeholder="เช่น ผู้ฝึกสอน / กรรมการ / ครูที่ปรึกษา"></div>
+      <div class="col-md-8"><label class="form-label">แท็ก</label><input name="tags" class="form-control" value="{{ doc.tags or '' }}"></div>
+      <div class="col-12"><label class="form-label">สรุป</label><textarea name="summary" class="form-control" rows="4">{{ doc.summary or '' }}</textarea></div>
+      <div class="col-12"><label class="form-label">ข้อความ OCR ที่ระบบอ่านได้ <span class="text-muted">(แก้ข้อความผิดจาก OCR ได้)</span></label><textarea name="extracted_text" class="form-control" rows="10">{{ doc.extracted_text or '' }}</textarea></div>
+    </div>
+    <div class="mt-4"><button class="btn btn-primary">บันทึก</button> <a href="{{ url_for('detail', doc_id=doc.id) }}" class="btn btn-outline-secondary">ย้อนกลับ</a></div>
+  </form>
+</div></div>
+{% endblock %}

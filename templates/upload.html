@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card shadow-sm">
+  <div class="card-body p-4">
+    <h1 class="h4 fw-bold mb-3">อัปโหลดเอกสาร</h1>
+
+    {% if not tesseract_ok %}
+    <div class="alert alert-warning">
+      <b>ยังอ่านรูปภาพอัตโนมัติไม่ได้:</b> เครื่องนี้ยังไม่พบ Tesseract OCR<br>
+      ติดตั้งบน Mac ด้วยคำสั่ง <code>brew install tesseract tesseract-lang</code> แล้วปิด/เปิด Terminal ใหม่
+    </div>
+    {% else %}
+    <div class="alert alert-success">พร้อมอ่านรูปภาพด้วย OCR แล้ว</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data">
+      <div class="upload-box mb-3">
+        <input class="form-control form-control-lg" type="file" name="files" multiple accept=".pdf,.jpg,.jpeg,.png,.tif,.tiff,.webp" required>
+        <div class="form-text mt-2">รองรับ PDF, JPG, PNG, TIFF, WEBP อัปโหลดหลายไฟล์พร้อมกันได้</div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label fw-bold">โหมดอัปโหลด</label>
+          <select name="upload_mode" class="form-select">
+            <option value="one_document">หลายไฟล์รวมเป็นเอกสารเดียวหลายหน้า</option>
+            <option value="separate">หลายไฟล์แยกเป็นหลายเอกสาร</option>
+          </select>
+          <div class="form-text">ถ้าหนังสือ/คำสั่งมีหลายหน้า ให้เลือกเอกสารเดียวหลายหน้า</div>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-bold">ชื่อเจ้าของผลงาน / ชื่อที่ให้ระบบค้นในเอกสาร</label>
+          <input name="owner_name" class="form-control" placeholder="เช่น นายพศิน พิมพ์คำไหล">
+          <div class="form-text">ระบบจะหาในข้อความ OCR แล้วเดาว่าทำหน้าที่อะไร</div>
+        </div>
+      </div>
+
+      <div class="form-check form-switch mb-3">
+        <input class="form-check-input" type="checkbox" role="switch" id="autoOcr" name="auto_ocr" checked>
+        <label class="form-check-label fw-bold" for="autoOcr">อ่านข้อมูลจากเอกสารอัตโนมัติด้วย OCR</label>
+      </div>
+
+      <div class="alert alert-info small">
+        เว้นว่างได้ ระบบจะพยายามอ่าน <b>เรื่อง / เลขที่ / วันที่ / ประเภท / หน่วยงาน / หน้าที่ของเจ้าของผลงาน / สรุป</b> ให้เอง
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">เรื่อง/หัวข้อ</label><input name="title" class="form-control"></div>
+        <div class="col-md-3"><label class="form-label">เลขที่เอกสาร</label><input name="doc_number" class="form-control"></div>
+        <div class="col-md-3"><label class="form-label">วันที่</label><input name="doc_date" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">ประเภท</label><select name="category" class="form-select"><option value="">ให้ระบบเดาเอง</option><option>คำสั่ง</option><option>เกียรติบัตร</option><option>หนังสือราชการ</option><option>หนังสือเชิญ</option><option>ผลงาน</option><option>เอกสารทั่วไป</option></select></div>
+        <div class="col-md-4"><label class="form-label">หน่วยงาน</label><input name="organization" class="form-control"></div>
+        <div class="col-md-4"><label class="form-label">หน้าที่ในเอกสาร</label><input name="owner_role" class="form-control" placeholder="เว้นว่างให้ระบบเดา เช่น ผู้ฝึกสอน"></div>
+        <div class="col-md-12"><label class="form-label">แท็ก</label><input name="tags" class="form-control" placeholder="กีฬา, เปตอง, วิทยฐานะ"></div>
+        <div class="col-12"><label class="form-label">สรุป</label><textarea name="summary" class="form-control" rows="3"></textarea></div>
+      </div>
+      <div class="mt-4"><button class="btn btn-primary px-4">อัปโหลดและอ่านเอกสาร</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card shadow-sm"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="badge bg-primary">{{ doc.category }}</span>
+        <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('edit', doc_id=doc.id) }}">แก้ไข</a>
+      </div>
+      <h1 class="h4 fw-bold">{{ doc.title }}</h1>
+      <hr>
+      <p><b>เลขที่:</b> {{ doc.doc_number or '-' }}</p>
+      <p><b>วันที่:</b> {{ doc.doc_date or '-' }}</p>
+      <p><b>หน่วยงาน:</b> {{ doc.organization or '-' }}</p>
+      <p><b>เจ้าของผลงาน:</b> {{ doc.owner_name or '-' }}</p>
+      <p><b>หน้าที่/บทบาท:</b> {{ doc.owner_role or '-' }}</p>
+      {% if owner_context %}
+      <div class="alert alert-warning small">
+        <b>ข้อความใกล้ชื่อที่ระบบเจอ:</b><br>
+        {{ owner_context }}
+        <div class="mt-1 text-muted">ถ้าระบบเดาผิด เช่น เจอคำว่า “เพื่อน ม.1/3” ให้กดแก้ไขแล้วกรอกหน้าที่จริงเองได้</div>
+      </div>
+      {% endif %}
+      <p><b>แท็ก:</b> {{ doc.tags or '-' }}</p>
+      <p><b>โหมด:</b> {{ 'เอกสารเดียวหลายหน้า' if doc.upload_mode == 'one_document' else 'เอกสารแยก' }}</p>
+      <p><b>สถานะ OCR:</b><br><span class="text-muted">{{ doc.ocr_status or '-' }}</span></p>
+      <p><b>สรุป:</b><br>{{ doc.summary or '-' }}</p>
+      <a class="btn btn-primary" target="_blank" href="{{ url_for('uploaded_file', filename=doc.filename) }}">เปิดไฟล์หลัก</a>
+      <form method="post" action="{{ url_for('rerun_ocr', doc_id=doc.id) }}" class="d-inline"><button class="btn btn-success">อ่าน OCR ใหม่ทุกหน้า</button></form>
+      <form method="post" action="{{ url_for('delete', doc_id=doc.id) }}" class="d-inline" onsubmit="return confirm('ลบเอกสารนี้?')"><button class="btn btn-outline-danger">ลบ</button></form>
+    </div></div>
+
+    {% if pages %}
+    <div class="card shadow-sm mt-3"><div class="card-body">
+      <h2 class="h6 fw-bold">ไฟล์/หน้าในเอกสารนี้</h2>
+      <ol class="mb-0">
+        {% for p in pages %}
+        <li><a target="_blank" href="{{ url_for('uploaded_file', filename=p.filename) }}">{{ p.original_filename }}</a><br><small class="text-muted">{{ p.ocr_status }}</small></li>
+        {% endfor %}
+      </ol>
+    </div></div>
+    {% endif %}
+  </div>
+  <div class="col-lg-7">
+    <div class="card shadow-sm"><div class="card-body">
+      <h2 class="h5 fw-bold">ข้อความที่ระบบอ่านได้</h2>
+      <pre class="ocr-box">{{ doc.extracted_text or 'ยังอ่านข้อความไม่ได้ ให้ติดตั้ง Tesseract แล้วกดปุ่ม อ่าน OCR ใหม่ หรืออัปโหลดไฟล์ภาพที่ชัดขึ้น' }}</pre>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

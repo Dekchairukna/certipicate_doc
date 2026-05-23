@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero p-4 mb-4 rounded-4 shadow-sm">
+  <h1 class="h3 fw-bold mb-1">ระบบจัดเก็บหนังสือราชการ คำสั่ง เกียรติบัตร และผลงาน</h1>
+  <p class="mb-0 text-muted">อัปโหลด PDF/รูปภาพหลายหน้า ระบบช่วยอ่านเลขที่ วันที่ เรื่อง ชื่อเจ้าของผลงาน และหน้าที่ในเอกสาร</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card stat-card"><div class="card-body"><div class="text-muted">เอกสารทั้งหมด</div><div class="display-6 fw-bold">{{ total }}</div></div></div>
+  </div>
+  {% for s in stats %}
+  <div class="col-md-3">
+    <div class="card stat-card"><div class="card-body"><div class="text-muted">{{ s.category or 'ไม่ระบุ' }}</div><div class="h2 fw-bold">{{ s.total }}</div></div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<form class="card card-body mb-3 shadow-sm" method="get">
+  <div class="row g-2">
+    <div class="col-md-7"><input name="q" value="{{ q }}" class="form-control" placeholder="ค้นหา เช่น คำสั่งกีฬา เกียรติบัตร 2569 เปตอง"></div>
+    <div class="col-md-3">
+      <select name="category" class="form-select">
+        <option value="">ทุกประเภท</option>
+        {% for c in ['คำสั่ง','เกียรติบัตร','หนังสือราชการ','หนังสือเชิญ','ผลงาน','เอกสารทั่วไป'] %}
+        <option value="{{ c }}" {% if category==c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary">ค้นหา</button></div>
+  </div>
+</form>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th>ประเภท</th><th>เลขที่</th><th>วันที่</th><th>เรื่อง</th><th>เจ้าของ/หน้าที่</th><th>แท็ก</th><th></th></tr></thead>
+      <tbody>
+      {% for d in docs %}
+        <tr>
+          <td><span class="badge bg-primary-subtle text-primary">{{ d.category }}</span></td>
+          <td>{{ d.doc_number or '-' }}</td>
+          <td>{{ d.doc_date or '-' }}</td>
+          <td><div class="fw-semibold">{{ d.title }}</div><small class="text-muted">{{ d.original_filename }}</small></td>
+          <td><div>{{ d.owner_name or '-' }}</div><small class="text-muted">{{ d.owner_role or '' }}</small></td>
+          <td>{{ d.tags or '-' }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('detail', doc_id=d.id) }}">เปิดดู</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="text-center py-5 text-muted">ยังไม่มีเอกสาร</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
